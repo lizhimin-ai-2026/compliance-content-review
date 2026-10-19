@@ -1,6 +1,6 @@
-# 兰峙 · 合规内容审核 (lanzhi-compliance) v2.0
+# 本平台 · 合规内容审核 (compliance-content-review) v2.0
 
-兰峙安全智能体核心 Skill（P0 契约层）：发布前合规闸门。确保养护建议、知识库素材、全平台发文内容符合"自建知识库 30 余万字 + 通用栽培常识"合规口径（A 案），不新增库外信息；参赛材料走单独通道。
+本平台安全智能体核心 Skill（P0 契约层）：发布前合规闸门。确保养护建议、知识库素材、全平台发文内容符合"自建知识库 30 余万字 + 通用栽培常识"合规口径（A 案），不新增库外信息；参赛材料走单独通道。
 
 ## 核心能力（U1–U7 升级）
 
@@ -10,14 +10,14 @@
 - **知识库边界引擎**（U1）：`build-index` 脱敏指纹索引 + `trace` 三级判定
 - **参赛材料单独通道**（U4）：`--channel competition` 跳过常规判定，留痕不放行对外
 - **双通道宿主接口**（U5）：`query` / `export`（md/json/csv，无 UI 依赖）
-- **存储与报告**（U6）：落 `%LOCALAPPDATA%\Lanzhi\compliance\` + 中英双语分组报告 + ⑤审计汇入
+- **存储与报告**（U6）：落 `%LOCALAPPDATA%\AgentSkill\compliance\` + 中英双语分组报告 + ⑤审计汇入
 - **撤销保护**（U7）：`undo`（CleanKeeper 模式，删除→备份区→manifest→保留3次可回滚）
 - **脱敏零落盘**：索引/报告/事件全量 0 敏感值
 
 ## 结构
 
 ```
-lanzhi-compliance/
+compliance-content-review/
 ├── SKILL.md                          # 技能说明 + 三层判定 + 裁量权三层 + 双通道
 ├── README.md                         # 本文件
 ├── assets/

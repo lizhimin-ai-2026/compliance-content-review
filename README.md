@@ -1,6 +1,6 @@
-# Lanzhi · Content Compliance (lanzhi-compliance) v2.0
+# Content Compliance · Content Compliance (compliance-content-review) v2.0
 
-A core Skill (P0 contract layer) of the Lanzhi Security Agent: a pre-publication compliance gate. It keeps care advice, knowledge-base material, and published content within the defined compliance baseline (self-built knowledge base + general cultivation common sense) — no out-of-base claims, no out-of-bounds expressions.
+A core Skill (P0 contract layer) of the This Security Agent: a pre-publication compliance gate. It keeps care advice, knowledge-base material, and published content within the defined compliance baseline (self-built knowledge base + general cultivation common sense) — no out-of-base claims, no out-of-bounds expressions.
 
 ## Capabilities (U1–U7 upgrade)
 
@@ -10,14 +10,14 @@ A core Skill (P0 contract layer) of the Lanzhi Security Agent: a pre-publication
 - **Knowledge-base boundary engine** (U1): `build-index` redacted fingerprint index + `trace` three-level verdict.
 - **Competition-only channel** (U4): `--channel competition` skips routine checks, logged separately.
 - **Dual-channel interface** (U5): `query` / `export` (md/json/csv, no UI dependency).
-- **Storage & reports** (U6): `%LOCALAPPDATA%\Lanzhi\compliance\` + bilingual grouped report + ⑤ audit ingestion.
+- **Storage & reports** (U6): `%LOCALAPPDATA%\AgentSkill\compliance\` + bilingual grouped report + ⑤ audit ingestion.
 - **Undo protection** (U7): `undo` (CleanKeeper-style: backup area + manifest, last 3 rollback points).
 - **Zero sensitive data at rest**.
 
 ## Structure
 
 ```
-lanzhi-compliance/
+compliance-content-review/
 ├── SKILL.md                     # skill spec + three-layer judgment + discretion + dual channel
 ├── README.md                    # this file
 ├── assets/

@@ -1,13 +1,13 @@
 ---
-name: lanzhi-compliance
-description: Lanzhi content compliance gate (pre-publication): three-layer judgment (knowledge-base provenance / out-of-base info / out-of-bounds expression) + three-tier discretion (suggest / human-confirmed release / autonomous block); zero-tolerance for medical/drug claims, false efficacy, and the forbidden "master" title; competition-only channel; knowledge-base boundary engine (build-index + trace); dual-channel interface (query/export); 16-column events ingested into the ⑤ Audit log. AI offers popular-science consultation only and never substitutes for professional medical practice.
+name: compliance-content-review
+description: AgentSkill content compliance gate (pre-publication): three-layer judgment (knowledge-base provenance / out-of-base info / out-of-bounds expression) + three-tier discretion (suggest / human-confirmed release / autonomous block); zero-tolerance for medical/drug claims, false efficacy, and the forbidden "master" title; competition-only channel; knowledge-base boundary engine (build-index + trace); dual-channel interface (query/export); 16-column events ingested into the ⑤ Audit log. AI offers popular-science consultation only and never substitutes for professional medical practice.
 ---
 
-# Lanzhi · Content Compliance (lanzhi-compliance) v2.0
+# Content Compliance · Content Compliance (compliance-content-review) v2.0
 
 ## Overview
 
-A core Skill (P0 contract layer) of the Lanzhi Security Agent. A pre-publication compliance gate that reviews care advice, knowledge-base material, and published content to keep it within the defined compliance baseline (self-built knowledge base + general cultivation common sense) — no out-of-base claims, no out-of-bounds expressions.
+A core Skill (P0 contract layer) of the This Security Agent. A pre-publication compliance gate that reviews care advice, knowledge-base material, and published content to keep it within the defined compliance baseline (self-built knowledge base + general cultivation common sense) — no out-of-base claims, no out-of-bounds expressions.
 
 **Principle**: three-layer judgment (knowledge-base provenance → out-of-base info → out-of-bounds expression) + three-tier discretion (suggest → human-confirmed release → autonomous block).
 
@@ -56,7 +56,7 @@ Three-state check: "master" → block; "expert" / "professor" / "researcher" →
 
 ## Storage & reports (U6)
 
-- Records default to `%LOCALAPPDATA%\Lanzhi\compliance\` (created automatically; `--base-dir` overrides).
+- Records default to `%LOCALAPPDATA%\AgentSkill\compliance\` (created automatically; `--base-dir` overrides).
 - `migrate`: copies legacy data to the new store (copy, no delete).
 - `report`: PASS/SUGGEST/BLOCK/override grouped summary + hit list (rule_id / type / channel, 0 sensitive), **bilingual (zh+en)**.
 
@@ -107,12 +107,12 @@ python compliance_check.py --selftest
 ## Spec
 
 - Python 3.11+ standard library (no third-party deps).
-- Records written to `%LOCALAPPDATA%\Lanzhi\compliance\events\` (16-column contract).
+- Records written to `%LOCALAPPDATA%\AgentSkill\compliance\events\` (16-column contract).
 - `--selftest`: old 6 + new ≥19 cases; all green before delivery.
 
 ## Dual-channel trigger spec (voice + click)
 
-- **Wake word**: Lanzhi; voice command: "Lanzhi, review content / compliance check".
-- **Click entry**: Lanzhi Content Center → Content Compliance → submit / view records.
+- **Wake word**: AgentSkill; voice command: "AgentSkill, review content / compliance check".
+- **Click entry**: AgentSkill Content Center → Content Compliance → submit / view records.
 - **Consistent authorization**: voice confirm ≡ click confirm; three-tier discretion = suggest (no rewrite) / human-confirmed release / autonomous block.
 - **Degradation**: voice exceptions are logged only; click is the fallback; if both fail → safe default (block publication).

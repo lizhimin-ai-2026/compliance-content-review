@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-兰峙 · 合规内容审核 (lanzhi-compliance) — 核心脚本 v2.0
+the platform · 合规内容审核 (compliance-content-review) — 核心脚本 v2.0
 
 发布前合规闸门：三层判定（知识库来源 → 库外信息 → 越界表述）
 + 裁量权三层（提示建议 → 人工确认放行 → 自主决定拦截）。
 
-v2.0 升级（LANZHI-SKILL-UP-05，U1–U9）：
+v2.0 升级（AGENTSKILL-UP-05，U1–U9）：
   U1  知识库边界引擎：build-index（脱敏指纹索引）+ trace 三级判定（库内/部分/库外）
   U2  越界四态：医护/用药、虚假疗效、禁用"大师"称谓（CRIT 拦截）+ 库外（SUGGEST）；大师/专家/教授三态
   U3  裁量权三层：提示建议(不改) / 人工确认放行(release→override 留痕) / 越界自主拦截(无人工通道)
   U4  参赛材料单独通道 channel=competition（跳过常规判定，留痕放行）
   U5  双通道宿主接口：query / export（无 UI 依赖）
-  U6  存储迁移 %LOCALAPPDATA%\\Lanzhi\\compliance + 审核报告中英双语 + ⑤审计汇入
+  U6  存储迁移 %LOCALAPPDATA%\\AgentSkill\\compliance + 审核报告中英双语 + ⑤审计汇入
   U7  CleanKeeper 撤销保护：undo 子命令（删除→备份区→manifest→保留3次可回滚）
   U8  selftest 扩展（旧 6 + 新 ≥8）
   U9  开源版/非开源版拆分 + 出厂说明书中英双语（见 release/）
@@ -47,7 +47,7 @@ import contextlib
 from collections import Counter
 from datetime import datetime, timezone
 
-SKILL_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # lanzhi-compliance/
+SKILL_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # compliance-content-review/
 RULES_PATH = os.path.join(SKILL_DIR, "assets", "compliance_rules.json")
 
 
@@ -109,7 +109,7 @@ def parse_ts(ts):
 
 def default_base_dir():
     local = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(local, "Lanzhi", "compliance")
+    return os.path.join(local, "AgentSkill", "compliance")
 
 
 def resolve_base_dir(cli_base_dir, rules):
@@ -175,8 +175,8 @@ def load_all_events(base_dir):
 # ---------- ⑤ 审计汇入（U6，最佳实践复用 audit_core.ingest） ----------
 
 def _locate_audit():
-    audit_scripts = os.path.join(SKILL_DIR, "..", "lanzhi-audit", "assets", "scripts")
-    audit_rules = os.path.join(SKILL_DIR, "..", "lanzhi-audit", "assets", "audit_rules.json")
+    audit_scripts = os.path.join(SKILL_DIR, "..", "audit-base", "assets", "scripts")
+    audit_rules = os.path.join(SKILL_DIR, "..", "audit-base", "assets", "audit_rules.json")
     if not os.path.isfile(audit_rules):
         return None, None
     if audit_scripts not in sys.path:
@@ -185,7 +185,7 @@ def _locate_audit():
 
 
 def ingest_to_audit(event_dict):
-    """把 16 列事件汇入 ⑤ 审计底座。audit_core 不可用时优雅跳过（开源版独立运行不误报）。"""
+    """把 16 列事件汇入审计底座。audit_core 不可用时优雅跳过（开源版独立运行不误报）。"""
     _, audit_rules_path = _locate_audit()
     if not audit_rules_path:
         return False, "audit_core 不可用（独立运行），跳过⑤汇入"
@@ -516,7 +516,7 @@ def run_export(args):
         content = buf.getvalue()
         ext = "csv"
     else:
-        L = [f"# 兰峙合规审核导出 / Lanzhi Compliance Export ({len(events)} events)", ""]
+        L = [f"# the platform合规审核导出 / Compliance Content Review Export ({len(events)} events)", ""]
         for e in events:
             L.append(f"- {e.get('ts')} | {e.get('event_type')} | {e.get('result')} | {e.get('severity')} | {e.get('rule_id')} | target={e.get('target')}")
         content = "\n".join(L)
@@ -543,7 +543,7 @@ def run_report(args):
         if g:
             by_group[g].append(e)
     L = []
-    L.append("# 兰峙合规内容审核报告 / Lanzhi Compliance Report")
+    L.append("# the platform合规内容审核报告 / Compliance Content Review Report")
     L.append(f"- 生成时间 Generated: {utc_now_iso()}")
     L.append(f"- 事件总数 Total: {len(events)}")
     L.append("")
@@ -722,7 +722,7 @@ def run_selftest():
     check(r == "SUGGEST", "旧用例6: 自创/独家经验 → SUGGEST")
 
     # ===== 新增用例（U1-U7）=====
-    tmp = tempfile.mkdtemp(prefix="lanzhi_compliance_st_")
+    tmp = tempfile.mkdtemp(prefix="compliance_st_")
     base = os.path.join(tmp, "compliance")
     ensure_dirs(base)
 
@@ -796,16 +796,16 @@ def run_selftest():
             ok_fmt = False
     check(ok_fmt, "U5 export：md/json/csv 三格式均可导出")
 
-    # U6 存储：默认解析到 LOCALAPPDATA\Lanzhi\compliance
+    # U6 存储：默认解析到 LOCALAPPDATA\AgentSkill\compliance
     rd = resolve_base_dir(None, rules)
-    check(rd.endswith(os.path.join("Lanzhi", "compliance")), "U6 存储：默认解析到 LOCALAPPDATA\\Lanzhi\\compliance")
+    check(rd.endswith(os.path.join("AgentSkill", "compliance")), "U6 存储：默认解析到 LOCALAPPDATA\\AgentSkill\\compliance")
     # U6 双语报告生成
     rpt = os.path.join(tmp, "report.md")
     rc_r = run_report(argparse.Namespace(out=rpt, base_dir=base))
     rep_ok = rc_r == 0 and os.path.exists(rpt)
     with open(rpt, encoding="utf-8") as f:
         rep_txt = f.read()
-    rep_ok = rep_ok and ("兰峙合规内容审核报告" in rep_txt) and ("Lanzhi Compliance Report" in rep_txt)
+    rep_ok = rep_ok and ("合规内容审核报告" in rep_txt) and ("Compliance" in rep_txt)
     check(rep_ok, "U6 报告：中英双语分组生成成功")
 
     # U7 undo：删除一次记录 → 恢复 → 哈希一致
@@ -836,11 +836,11 @@ def run_selftest():
 # ---------- CLI ----------
 
 def main():
-    parser = argparse.ArgumentParser(description="兰峙合规内容审核 v2.0")
+    parser = argparse.ArgumentParser(description="the platform合规内容审核 v2.0")
     parser.add_argument("--content", help="待审核内容文本")
     parser.add_argument("--channel", default="standard", choices=["standard", "competition"], help="内容通道")
     parser.add_argument("--override", help="operator人工放行原因（争议/库外内容；越界不生效）")
-    parser.add_argument("--base-dir", dest="base_dir", help="存储根目录（默认 %LOCALAPPDATA%\\Lanzhi\\compliance）")
+    parser.add_argument("--base-dir", dest="base_dir", help="存储根目录（默认 %LOCALAPPDATA%\\AgentSkill\\compliance）")
     parser.add_argument("--index", help="知识库索引文件路径（build-index 产物）")
     parser.add_argument("--selftest", action="store_true", help="运行自检")
 

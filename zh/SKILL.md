@@ -1,13 +1,13 @@
 ---
-name: lanzhi-compliance
-description: 兰峙合规内容审核（发布前合规闸门）：三层判定（知识库来源/库外信息/越界表述）+ 裁量权三层（提示建议/人工确认放行/自主决定拦截）；越界零容忍（医护用药/虚假疗效/禁用大师称谓→CRIT拦截）；参赛材料单独通道；知识库边界引擎(build-index+trace)；双通道接口(query/export)；16列契约汇入⑤审计。AI仅科普咨询，不替代医护实操。
+name: compliance-content-review
+description: 本平台合规内容审核（发布前合规闸门）：三层判定（知识库来源/库外信息/越界表述）+ 裁量权三层（提示建议/人工确认放行/自主决定拦截）；越界零容忍（医护用药/虚假疗效/禁用大师称谓→CRIT拦截）；参赛材料单独通道；知识库边界引擎(build-index+trace)；双通道接口(query/export)；16列契约汇入⑤审计。AI仅科普咨询，不替代医护实操。
 ---
 
-# 兰峙 · 合规内容审核（lanzhi-compliance）v2.0
+# 本平台 · 合规内容审核（compliance-content-review）v2.0
 
 ## 概述
 
-兰峙安全智能体核心 Skill（P0 契约层）。发布前合规闸门：审核养护建议、知识库素材、全平台发文内容，确保符合"自建知识库 30 余万字 + 通用栽培常识"的合规口径（A 案），不新增库外信息。
+本平台安全智能体核心 Skill（P0 契约层）。发布前合规闸门：审核养护建议、知识库素材、全平台发文内容，确保符合"自建知识库 30 余万字 + 通用栽培常识"的合规口径（A 案），不新增库外信息。
 
 **核心原则**：三层判定（知识库来源 / 库外信息 / 越界表述）+ 裁量权三层（提示建议 → 人工确认放行 → 自主决定拦截）。
 
@@ -68,7 +68,7 @@ description: 兰峙合规内容审核（发布前合规闸门）：三层判定�
 
 ## 参赛材料单独通道（U4）
 
-- `--channel competition`：跳过常规库外判定，事件仍按 16 列契约汇入 ⑤（`target=competition`，note 标记），不对外公开。
+- `--channel competition`：跳过常规库外判定，事件仍按 16 列契约汇入审计（`target=competition`，note 标记），不对外公开。
 - 默认通道 `--channel standard`。两通道隔离：competition 不触发常规拦截，standard 不受影响。
 
 ## 双通道宿主接口（U5，无 UI 依赖）
@@ -78,7 +78,7 @@ description: 兰峙合规内容审核（发布前合规闸门）：三层判定�
 
 ## 存储与报告（U6）
 
-- 审核记录默认落 `%LOCALAPPDATA%\Lanzhi\compliance\`（目录自动创建；`--base-dir` 可回退）。
+- 审核记录默认落 `%LOCALAPPDATA%\AgentSkill\compliance\`（目录自动创建；`--base-dir` 可回退）。
 - `migrate`：旧 `assets/results/` 数据复制到新存储（复制不删源）。
 - `report`：PASS/SUGGEST/BLOCK/override 分组汇总 + 命中清单（rule_id/类型/channel，0 敏感值），**中英双语**。
 
@@ -87,7 +87,7 @@ description: 兰峙合规内容审核（发布前合规闸门）：三层判定�
 - `undo --delete <file>`：删除前移入备份区、登记 manifest、保留最近 3 次可回滚。
 - `undo --list` / `undo --restore <id>`：查看/恢复，恢复时比对 sha256。
 
-## 事件汇入（⑤ 操作日志审计 16 列契约）
+## 事件汇入（审计日志 16 列契约）
 
 | 事件类型 | result | severity | 说明 |
 |---|---|---|---|
@@ -129,13 +129,13 @@ python compliance_check.py --selftest
 ## 脚本规范
 
 - Python 3.11+ 标准库（无第三方依赖）
-- 审核记录写入 `%LOCALAPPDATA%\Lanzhi\compliance\events\`（16 列契约）
+- 审核记录写入 `%LOCALAPPDATA%\AgentSkill\compliance\events\`（16 列契约）
 - `--selftest` 自检：旧 6 + 新 ≥19 用例，全绿方可交付
 
-## 双通道触发规范（语音 + 点击，对齐《兰峙7包双通道集成方案V1.0》）
+## 双通道触发规范（语音 + 点击，对齐《本平台7包双通道集成方案V1.0》）
 
-- **总唤醒词**：兰峙；本包语音指令："兰峙，审内容 / 合规检查"
-- **点击入口**：兰峙内容中心 → 合规内容审核 → 提交审核 / 查看审核记录
+- **总唤醒词**：本平台；本包语音指令："本平台，审内容 / 合规检查"
+- **点击入口**：本平台内容中心 → 合规内容审核 → 提交审核 / 查看审核记录
 - **授权一致**：语音确认 ≡ 点击确认（唯一执行出口）；裁量权三层 = 提示建议（不改）/ 人工确认放行（管理员(operator)确认）/ 自主决定拦截（越界）
-- **状态同步**：审核 PASS/SUGGEST/BLOCK/override 事件按 16 列契约汇入 ⑤ 审计，双通道实时可见
+- **状态同步**：审核 PASS/SUGGEST/BLOCK/override 事件按 16 列契约汇入审计，双通道实时可见
 - **降级**：语音通道异常只 log 不外抛，点击兜底；双通道均异常 → 安全默认（拦截发布，不放行）

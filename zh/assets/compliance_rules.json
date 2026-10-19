@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "skill": "lanzhi-compliance",
+  "skill": "compliance-content-review",
   "description": "合规内容审核规则库 v2.0：三层判定 / 越界清单(四态) / 裁量权三层 / 知识库边界引擎 / 双通道 / 16列契约汇入⑤（全部可复算，禁硬编码）",
   "compliance_base": "自建知识库素材30余万字 + 通用栽培常识（经模型受约束归纳），不新增库外信息；只写入参赛材料，不对外公开",
   "red_line": "越界零容忍(医护/用药/虚假疗效/大师称谓→CRIT拦截无需人工确认)；AI仅科普咨询不替代医护实操；人工终审(override)须管理员(operator)确认留痕",
@@ -67,7 +67,7 @@
 
   "storage": {
     "base_dir": "",
-    "default": "%LOCALAPPDATA%\\Lanzhi\\compliance",
+    "default": "%LOCALAPPDATA%\\AgentSkill\\compliance",
     "subdirs": ["events", "reports", "archive", ".undo", "index"],
     "note": "base_dir 为空=用默认 LOCALAPPDATA；--base-dir 可覆盖；开发期可回退包内 assets/；迁移用 migrate 子命令（复制不删源）"
   },
