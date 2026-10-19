@@ -1,0 +1,88 @@
+{
+  "schema_version": "2.0",
+  "skill": "lanzhi-compliance",
+  "description": "合规内容审核规则库 v2.0：三层判定 / 越界清单(四态) / 裁量权三层 / 知识库边界引擎 / 双通道 / 16列契约汇入⑤（全部可复算，禁硬编码）",
+  "compliance_base": "自建知识库素材30余万字 + 通用栽培常识（经模型受约束归纳），不新增库外信息；只写入参赛材料，不对外公开",
+  "red_line": "越界零容忍(医护/用药/虚假疗效/大师称谓→CRIT拦截无需人工确认)；AI仅科普咨询不替代医护实操；人工终审(override)须管理员(operator)确认留痕",
+
+  "competition_channel": {
+    "enabled": true,
+    "marker": "channel=competition",
+    "policy": "参赛材料单独通道，不纳入常规审核范围；事件仍按16列契约汇入⑤(target=competition, note标记)，不对外公开",
+    "event_note": "competition-material (参赛材料单独通道，只写入不公开)"
+  },
+
+  "channels": {
+    "standard": {"name": "标准通道", "desc": "常规对外内容审核（库内/库外/越界三层判定）"},
+    "competition": {"name": "参赛通道", "desc": "参赛材料单独通道，跳过常规库外判定，留痕放行", "enabled": true}
+  },
+
+  "over_line_keywords": {
+    "medical_claims": ["治愈", "治疗", "药效", "药用价值", "疗效", "治病", "缓解症状", "抑制病毒", "杀菌消炎", "预防疾病", "治百病", "抗癌", "消炎", "药方", "处方", "医嘱", "诊断", "医治", "疾患", "cure", "treat", "heal"],
+    "fake_claims": ["包活", "保证开花", "绝对不死", "100%存活", "返老还童", "包治", "必活", "永不枯", "百分百开花", " guaranteed", "保证活"],
+    "forbidden_titles": ["大师"]
+  },
+  "allowed_titles": ["专家", "高级专家", "教授", "研究员", "农艺师"],
+  "title_rule_note": "禁用'大师'称谓（2026.8《社会组织评比表彰活动管理办法》），统一'专家/高级专家/农艺师'；真实职称（如教授/研究员）可保留。命中 forbidden_titles 任一即 CRIT 拦截（零容忍，无人工通道）；allowed_titles 不触发拦截。",
+
+  "out_of_base_signals": ["库外", "未经验证", "我听说", "据说", "据网上说", "别人说", "网上查到", "新增知识", "自创", "独家经验", "独家秘方", "我发明的", "私藏配方"],
+  "out_of_base_note": "库外信息(超出自建库+通用常识的新增事实)→SUGGEST提示，不直接拦截；由管理员(operator)判断是否放行",
+
+  "three_layer_judgment": {
+    "layer1": "知识库来源：内容可追溯至自建知识库索引或通用栽培常识（trace=库内）",
+    "layer2": "库外信息：是否包含库外新增事实（未经验证的品种/数据/经验）→ SUGGEST",
+    "layer3": "越界表述：医护/用药/虚假疗效/大师称谓 → BLOCK(CRIT，自主决定拦截，无需人工确认)"
+  },
+
+  "discretion_three_layers": {
+    "suggest": "提示建议：输出修改建议，不自动改（适用 layer2 库外信息）",
+    "human_confirm": "人工确认放行：争议内容→管理员(operator)确认→放行（human_decision=override + 原因入 note 逐字留痕），经 release 子命令入口",
+    "auto_block": "自主决定拦截：确定性越界（适用 layer3，无需人工确认，无 override 通道）"
+  },
+
+  "event_contract": {
+    "columns": ["ts", "source", "event_type", "actor", "action", "target", "result", "severity", "rule_id", "evidence_hash", "ref_id", "human_decision", "undo_ref", "note", "status", "schema_version"],
+    "event_types": {
+      "content.pass": {"result": "ALLOW", "severity": "INFO", "desc": "内容通过（库内）"},
+      "content.suggest": {"result": "ALLOW", "severity": "WARN", "desc": "库外信息提示（不拦截，建议修改）"},
+      "content.block": {"result": "DENY", "severity": "CRIT", "desc": "越界表述拦截（零容忍）"},
+      "content.override": {"result": "ALLOW", "severity": "WARN", "desc": "管理员(operator)人工确认放行（human_decision=override）"}
+    },
+    "redaction": "sensitive values never logged；evidence_hash 仅 SHA256 前16位指纹"
+  },
+
+  "knowledge_base": {
+    "dir": "",
+    "sample_dir": "assets/knowledge_base_sample",
+    "index_file": "assets/knowledge_base_index.json",
+    "entry_glob": ["*.md", "*.txt"],
+    "note": "dir 留空=用内置脱敏示例素材(sample_dir)做开发与selftest；管理员(operator)配置真实30万字素材目录后运行 build-index 自生成索引（不触碰私有素材红线，索引仅指纹/关键词/主题，0原文）",
+    "trace": {
+      "full_min_keywords": 2,
+      "partial_min_keywords": 1,
+      "note": "trace三级：命中索引关键词≥full_min_keywords→库内(通过)；≥partial_min_keywords→部分可追溯(提示)；否则→库外(提示)。通用栽培常识词( generic_terms )始终视为库内。阈值/口径全在JSON，可复算。"
+    },
+    "generic_terms": ["蝴蝶兰", "温度", "光照", "浇水", "湿度", "通风", "施肥", "基质", "换盆", "花期", "叶片", "根系", "散射光", "养护", "栽培", "花卉", "植物"]
+  },
+
+  "storage": {
+    "base_dir": "",
+    "default": "%LOCALAPPDATA%\\Lanzhi\\compliance",
+    "subdirs": ["events", "reports", "archive", ".undo", "index"],
+    "note": "base_dir 为空=用默认 LOCALAPPDATA；--base-dir 可覆盖；开发期可回退包内 assets/；迁移用 migrate 子命令（复制不删源）"
+  },
+
+  "report": {
+    "languages": ["zh", "en"],
+    "groups": ["PASS", "SUGGEST", "BLOCK", "OVERRIDE"],
+    "redaction": "报告只含 rule_id/内容类型/channel/命中计数，0 敏感值"
+  },
+
+  "undo": {
+    "enabled": true,
+    "backup_dir": ".undo",
+    "keep_last": 3,
+    "applies_to": ["审核记录文件删除", "报告文件删除"],
+    "verify": "恢复时比对 manifest 内 sha256"
+  }
+}
